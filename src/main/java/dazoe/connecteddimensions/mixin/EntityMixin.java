@@ -1,9 +1,13 @@
 package dazoe.connecteddimensions.mixin;
 
 import dazoe.connecteddimensions.ConnectedDimensions;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -18,11 +22,11 @@ abstract class EntityMixin {
 
 	@Inject(method = "move", at = @At("HEAD"))
 	private void onMove(MoverType type, Vec3 movement, CallbackInfo cbi) {
-//		ConnectedDimensions.entityCheckCount++;
 		var entity = (Entity)(Object)this;
-		if (!entity.canUsePortal(true)) {
-//			ConnectedDimensions.LOGGER.info("Skipped: "+entity.getClass().toString());
-//			ConnectedDimensions.entitySkippedCount++;
+		if (entity.level().isClientSide()) {
+			return;
+		}
+		if (!entity.canUsePortal(false)) {
 			return;
 		}
 		var level = entity.level();
@@ -32,21 +36,19 @@ abstract class EntityMixin {
 		//TODO: try entity getheight and round up?
 		var posY = entity.getY();
 		if (dimension != Level.NETHER && posY < minY) {
-			entity.setAsInsidePortal(ConnectedDimensions.portalDown, entity.blockPosition());
-//			ConnectedDimensions.entityTPCount++;
-//			ServerPlayerEntity spe = null;
-//			if ((Object)this instanceof ServerPlayerEntity) {
-//				spe = (ServerPlayerEntity) (Object) this;
-//				spe.sendMessage(Text.literal("Should teleport down"));
-//			}
+			TeleportTransition teleportTransition = ConnectedDimensions.portalDown.getPortalDestination((ServerLevel) level, entity, entity.blockPosition());
+			if (teleportTransition == null) {
+				ConnectedDimensions.LOGGER.info("teleportTransition is null");
+				return;
+			}
+			entity.teleport(teleportTransition);
 		} else if (dimension != Level.END && posY > maxY) {
-			entity.setAsInsidePortal(ConnectedDimensions.portalUp, entity.blockPosition());
-//			ConnectedDimensions.entityTPCount++;
-//			ServerPlayerEntity spe = null;
-//			if ((Object)this instanceof ServerPlayerEntity) {
-//				spe = (ServerPlayerEntity) (Object) this;
-//				spe.sendMessage(Text.literal("Should teleport up"));
-//			}
+			TeleportTransition teleportTransition = ConnectedDimensions.portalUp.getPortalDestination((ServerLevel) level, entity, entity.blockPosition());
+			if (teleportTransition == null) {
+				ConnectedDimensions.LOGGER.info("teleportTransition is null");
+				return;
+			}
+			entity.teleport(teleportTransition);
 		}
 	}
 }

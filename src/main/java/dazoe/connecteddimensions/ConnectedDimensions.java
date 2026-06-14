@@ -12,9 +12,6 @@ public class ConnectedDimensions implements ModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 	public static ConnectedDimensionsPortal portalDown = new ConnectedDimensionsPortal(true);
 	public static ConnectedDimensionsPortal portalUp = new ConnectedDimensionsPortal(false);
-//	public static int entityCheckCount;
-//	public static int entitySkippedCount;
-//	public static int entityTPCount;
 
 	@Override
 	public void onInitialize() {
@@ -33,13 +30,5 @@ public class ConnectedDimensions implements ModInitializer {
 					);
 				}
 		);
-//		ServerTickEvents.START_SERVER_TICK.register(server -> {
-//			entityCheckCount = 0;
-//			entitySkippedCount = 0;
-//			entityTPCount = 0;
-//		});
-//		ServerTickEvents.END_SERVER_TICK.register(server -> {
-//			LOGGER.info("Num checks: "+entityCheckCount+"/"+entitySkippedCount+" TP: "+entityTPCount);
-//		});
 	}
 }

@@ -52,7 +52,7 @@ public record ConnectedDimensionsPortal(boolean goingDown) implements Portal {
 				TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET));
 
 		// Player entities can teleport regardless
-		if (entity instanceof Player) {
+		if ((entity instanceof Player) || entity.countPlayerPassengers() > 0) {
 			// todo: find a safe place to send players?
 			// idea: make it so they can stand on maxY of srcWorld in dstWorld? ie: so then can build up from
 			// the nether and dig into the overworld, or build up in overworld and throw a portal in the end.
