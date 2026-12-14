@@ -2,6 +2,7 @@ package dazoe.connecteddimensions;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
@@ -20,7 +21,7 @@ public class ConnectedDimensions implements ModInitializer {
 				(dispatcher, registryAccess, environment) -> {
 					dispatcher.register(
 							Commands.literal("cd")
-									.requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+									.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
 									.executes((ctx) -> {
 										var src = ctx.getSource();
 										src.sendSuccess(() -> Component.literal(String.format("You are %s", src.getEntity().getClass().toString())),
